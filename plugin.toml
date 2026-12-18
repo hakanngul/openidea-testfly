@@ -1,11 +1,11 @@
 id = "hakanngul.testfly"
 name = "TestFly for OpenIDEA"
-version = "0.1.2"
+version = "0.1.3"
 description = "TestFly test automation for OpenIDEA. Inspect iOS and Android screens through mobilecli (Appium-Inspector style): screenshot, UI tree, element attributes and ranked TestFly selectors ready to paste as @MobileFind fields, plus tap/type/swipe/button controls, Live refresh and Record mode. A Devices view lists every emulator, simulator and device with Boot and Shut down; new tests start from TestFly file templates (TestNG, JUnit 5, Cucumber, API, mobile), Java snippets, an agent skill for TestFly, and TestFly Maven/Gradle run targets."
 authors = ["Hakan Gül"]
 homepage = "https://testfly.dev"
 license = "Apache-2.0"
-change-notes = "0.1.2 — the inspector also opens as a wide editor tab (TestFly: Open Mobile Inspector in Editor Tab) and fits a narrow side tool window (wrapped toolbars, no horizontal scroll). 0.1.1 — visible tool-window icons. 0.1.0 — first release."
+change-notes = "0.1.3 — Android adb daemon errors now come with a short, actionable hint (ADB_MDNS=0 adb start-server) instead of the long adb server log, and a mobilecli server the plugin starts runs with ADB_MDNS=0 so adb 37.x does not crash in its mDNS thread on macOS. 0.1.2 — editor-tab inspector and narrow tool-window layout. 0.1.1 — visible tool-window icons."
 icon = "icon.svg"
 categories = ["frameworks", "tools"]
 engines.openidea = "^1.24"

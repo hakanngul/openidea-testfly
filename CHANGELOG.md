@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- JSON-RPC errors from a dead Android adb daemon ("ADB server didn't ACK", "failed to start daemon", "cannot connect to daemon") are cut to their first paragraph and get an actionable hint: run `ADB_MDNS=0 adb start-server` (the adb 37.x server aborts on macOS in its mDNS zero-config thread; the `libusb`/`stepWithCompactEncoding` lines are its backtrace).
+- A mobilecli server started by the plugin now gets `ADB_MDNS=0` in its environment, so the adb server it starts stays alive (an `ADB_MDNS` already set in the environment is left alone).
+- README troubleshooting section for the Android adb daemon error.
+
 ## 0.1.2
 
 - Open the same inspector page as a wide editor tab: **TestFly: Open Mobile Inspector in Editor Tab** (declared web tab `inspector-tab`, key `main`); messages from the tab are answered to that tab, so the side tool window and the editor tab can be open at the same time.

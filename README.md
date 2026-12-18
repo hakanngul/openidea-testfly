@@ -95,7 +95,7 @@ hedefleri listelenir (`mvn test` / `gradle test`).
 ### Kurulum
 
 - **Paket dosyası:** **Settings › Plugins** › dişli menüsü › **Install Plugin from Package File…** →
-  `dist/hakanngul.testfly-0.1.2-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
+  `dist/hakanngul.testfly-0.1.3-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
 - **Bağlı klasör (geliştirici döngüsü):** `openidea-plugin link .` → Settings › Plugins › onayla; her
   `openidea-plugin build` sonrası **Reload from Disk**.
 - **Marketplace:** yayınlandıktan sonra Settings › Plugins › Available içinden `TestFly` ya da
@@ -124,6 +124,44 @@ dışı kalır.
 
 `mobilecli` çalıştırılabilir dosyası `PATH`'te yoksa **Settings › Plugins** içinde `process:mobilecli`
 izninin yanındaki **Change…** ile farklı bir executable seçilebilir.
+
+## Sorun giderme
+
+### Android: "ADB server didn't ACK" / "agent unreachable on port 61755"
+
+Inspector'da Android eylemleri (ör. **Back / Home**, tap) şu hatayı veriyorsa:
+
+```
+AndroidDevice: failed to ...: agent unreachable on port 61755 ... restart failed: push .dex ...
+adb push ...: * daemon not running; starting now at tcp:5037 ADB server didn't ACK ...
+adb: error: failed to get feature set: cannot connect to daemon: exit status 1
+```
+
+Sorun eklentide veya USB'de değil: macOS'ta kurulu **adb 37.x** (`platform-tools`) sunucusu
+başlarken Rust mDNS zero-config thread'inde çöküyor (SIGABRT). `libusb: ... max packet size ... 512`
+satırı normal logdur; `stepWithCompactEncoding` satırı libusb değil, çöken adb'nin `libunwind`
+backtrace'idir. adb daemon'u ölünce mobilecli'nin `adb forward` portu (61755) düşer ve cihazdaki
+ajan yeniden başlatılamaz.
+
+Çözüm: adb daemon'ını mDNS thread'i olmadan başlatın:
+
+```bash
+ADB_MDNS=0 adb start-server
+ADB_MDNS=0 adb devices
+```
+
+- Eklentinin **Server** düğmesiyle başlattığı mobilecli sunucusu `ADB_MDNS=0` ile çalışır
+  (0.1.3+); sunucuyu terminalden başlatıyorsanız `ADB_MDNS=0 mobilecli server start` kullanın
+  ya da `ADB_MDNS=0` değişkenini kabuk profilinize (`~/.zshrc`) ekleyip OpenIDEA'yı yeniden
+  başlatın.
+- Hata mesajının sonundaki ipucu da aynı komutu önerir; uzun adb sunucu logu kısaltılır.
+- Kalıcı çözüm: `platform-tools`/adb güncellemesi geldiğinde yükseltmek ya da adb hatasını
+  upstream'e bildirmek.
+
+### Inspector'da araç penceresi çok dar
+
+Sağ panelde çalışmak için paneli genişletin veya **Tools › TestFly: Open Mobile Inspector in
+Editor Tab** ile Inspector'ı geniş bir editör sekmesinde açın (sürüm 0.1.2+).
 
 ## Geliştirme
 

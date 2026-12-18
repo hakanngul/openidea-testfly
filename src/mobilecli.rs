@@ -229,9 +229,32 @@ fn parse_reply(method: &str, status: u16, text: &str) -> Result<Value, RpcError>
             .filter(|d| !d.is_empty())
             .map(|d| format!(": {d}"))
             .unwrap_or_default();
-        return Err(RpcError::rpc(format!("mobilecli {method} failed ({code} {message}){data}")));
+        return Err(RpcError::rpc(enhance_message(&format!("mobilecli {method} failed ({code} {message}){data}"))));
     }
     Ok(reply.get("result").cloned().unwrap_or(Value::Null))
+}
+
+/// Adds an actionable hint to the long mobilecli errors that come from a dead Android adb
+/// daemon, and cuts the adb server startup log the message embeds. On macOS the adb 37.x
+/// server can abort on startup in its mDNS zero-config thread ("ADB server didn't ACK … cannot
+/// connect to daemon"); `ADB_MDNS=0` keeps it alive.
+pub fn enhance_message(message: &str) -> String {
+    let lower = message.to_ascii_lowercase();
+    let adb_down = [
+        "adb server didn't ack",
+        "failed to start daemon",
+        "failed to get feature set",
+        "cannot connect to daemon",
+    ]
+    .iter()
+    .any(|pattern| lower.contains(pattern));
+    if !adb_down {
+        return message.to_owned();
+    }
+    let summary = message.split("Full server startup log:").next().unwrap_or(message).trim();
+    format!(
+        "{summary}\n\nThe Android adb daemon could not start on this Mac (a known crash in adb 37.x's mDNS thread; the libusb/stepWithCompactEncoding lines in the adb log are its backtrace). Run 'ADB_MDNS=0 adb start-server' in a terminal, then try again."
+    )
 }
 
 fn from_host_error(error: Error, server_url: &str) -> RpcError {
@@ -343,6 +366,29 @@ mod tests {
         let size = info.pointer("/device/screenSize").unwrap();
         assert_eq!(size.get("width").and_then(Value::as_i64), Some(1080));
         assert_eq!(size.get("width").and_then(Value::as_f64), Some(1080.0));
+    }
+
+    #[test]
+    fn adb_daemon_errors_get_a_short_actionable_hint() {
+        let raw = json!({
+            "jsonrpc": "2.0", "id": 1,
+            "error": {
+                "code": -32000,
+                "message": "Server error",
+                "data": "failed to press HOME button: agent unreachable on port 61755: dial tcp [::1]:61755: connect: connection refused (restart failed: push .dex: adb push to /data/local/tmp/mobilecli.dex.tmp: * daemon not running; starting now at tcp:5037 ADB server didn't ACK Full server startup log: /var/folders/x/T/adb.501.log Server had pid: 94370 --- adb starting --- adb: error: failed to get feature set: cannot connect to daemon: exit status 1)"
+            }
+        })
+        .to_string();
+        let err = parse_reply("device.io.button", 200, &raw).unwrap_err();
+        assert!(err.message.contains("ADB_MDNS=0 adb start-server"), "{}", err.message);
+        assert!(err.message.contains("agent unreachable on port 61755"), "{}", err.message);
+        assert!(!err.message.contains("Full server startup log"), "the embedded adb log is cut: {}", err.message);
+        assert!(!err.message.contains("adb starting"), "the embedded adb log is cut: {}", err.message);
+        assert!(!err.unreachable);
+
+        let other = parse_reply("device.io.button", 200, r#"{"error":{"code":-32000,"message":"no device"}}"#).unwrap_err();
+        assert_eq!(other.message, "mobilecli device.io.button failed (-32000 no device)");
+        assert!(!other.message.contains("ADB_MDNS"));
     }
 
     #[test]

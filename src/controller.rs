@@ -298,8 +298,15 @@ impl Controller {
     fn spawn_server(&mut self, cli: &MobileCli, timeout: Duration) -> Result<String, RpcError> {
         let port = cli.port();
         let listen = format!("localhost:{port}");
-        let command = Command::new("mobilecli").args(["server", "start", "--listen", &listen]);
-        match host::start(&command, None) {
+        let command = || Command::new("mobilecli").args(["server", "start", "--listen", &listen]);
+        // adb 37.x on macOS can abort in its mDNS zero-config thread, taking every Android
+        // action down with it; ADB_MDNS=0 keeps the adb server the spawned mobilecli starts alive.
+        // The host refuses to replace an existing variable: respect a user's own ADB_MDNS.
+        let mut started = host::start(&command().env("ADB_MDNS", "0"), None);
+        if matches!(&started, Err(error) if error.to_string().contains("ADB_MDNS")) {
+            started = host::start(&command(), None);
+        }
+        match started {
             Ok(child) => self.server_child = Some(child),
             Err(Error::Denied(_)) => {
                 return Err(RpcError::denied(
