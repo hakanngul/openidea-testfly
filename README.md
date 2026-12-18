@@ -86,7 +86,8 @@ hedefleri listelenir (`mvn test` / `gradle test`).
 1. Eklentiyi kurun, izinleri onaylayın (aşağıdaki tabloya bakın).
 2. Bir cihaz bağlayın veya emülatör/simülatör başlatın.
 3. Sağ kenar çubuğunda **TestFly Inspector**'ı açın (veya **Tools › TestFly: Open Mobile Inspector**).
-   Tek çevrimiçi cihaz otomatik seçilir; değilse cihaz listesinden seçin.
+   Geniş çalışmak için **Tools › TestFly: Open Mobile Inspector in Editor Tab** ile aynı sayfayı
+   editör sekmesinde açabilirsiniz. Tek çevrimiçi cihaz otomatik seçilir; değilse cihaz listesinden seçin.
 4. Ekranda veya ağaçta bir öğeye tıklayın; sağ paneldeki **TestFly selectors** ya da **Page Object
    Field** satırındaki kopyala düğmesiyle `@MobileFind` alanını sayfa sınıfınıza yapıştırın.
 5. Yeni test için **File › New › File…** → *TestFly …* şablonlarından birini seçin.
@@ -94,7 +95,7 @@ hedefleri listelenir (`mvn test` / `gradle test`).
 ### Kurulum
 
 - **Paket dosyası:** **Settings › Plugins** › dişli menüsü › **Install Plugin from Package File…** →
-  `dist/hakanngul.testfly-0.1.1-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
+  `dist/hakanngul.testfly-0.1.2-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
 - **Bağlı klasör (geliştirici döngüsü):** `openidea-plugin link .` → Settings › Plugins › onayla; her
   `openidea-plugin build` sonrası **Reload from Disk**.
 - **Marketplace:** yayınlandıktan sonra Settings › Plugins › Available içinden `TestFly` ya da

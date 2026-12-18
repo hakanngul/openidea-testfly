@@ -11,6 +11,10 @@ use std::time::{Duration, Instant};
 
 /// The tool-window web view the page messages belong to.
 pub const VIEW_INSPECTOR: &str = "inspector";
+/// The `[[contributes.webTabs]]` id of the same page opened as an editor tab.
+pub const TAB_ID: &str = "inspector-tab";
+/// The single key the editor tab is opened with (reopening it focuses the existing tab).
+pub const TAB_KEY: &str = "main";
 pub const DEFAULT_SERVER_URL: &str = "http://localhost:12000";
 
 /// The plugin settings the controller reads on every message.
@@ -47,6 +51,9 @@ pub struct Controller {
     wanted: Option<String>,
     /// The mobilecli server this plugin started, if any.
     server_child: Option<host::Child>,
+    /// Where the answers to the message being handled go: `None` = the tool-window web
+    /// view, `Some(key)` = the inspector editor tab with that key.
+    reply_tab: Option<String>,
 }
 
 impl Controller {
@@ -55,8 +62,20 @@ impl Controller {
         self.wanted = Some(device_id.to_owned());
     }
 
-    /// One message from the inspector page, as JSON text.
+    /// One message from the inspector tool-window page, as JSON text.
     pub fn handle_message(&mut self, json_text: &str) {
+        self.reply_tab = None;
+        self.dispatch(json_text);
+    }
+
+    /// One message from the inspector page opened as an editor web tab with `key`.
+    pub fn handle_tab_message(&mut self, key: &str, json_text: &str) {
+        self.reply_tab = Some(key.to_owned());
+        self.dispatch(json_text);
+        self.reply_tab = None;
+    }
+
+    fn dispatch(&mut self, json_text: &str) {
         let Ok(m) = serde_json::from_str::<Value>(json_text) else { return };
         let settings = Settings::load();
         let message_type = m.get("type").and_then(Value::as_str).unwrap_or("");
@@ -427,7 +446,12 @@ impl Controller {
     }
 
     fn post(&self, message: Value) {
-        let _ = host::post_view_message(VIEW_INSPECTOR, &message.to_string());
+        let text = message.to_string();
+        let sent = match &self.reply_tab {
+            Some(key) => host::post_tab_message(TAB_ID, key, &text),
+            None => host::post_view_message(VIEW_INSPECTOR, &text),
+        };
+        let _ = sent;
     }
 
     fn post_error(&mut self, error: &RpcError) {

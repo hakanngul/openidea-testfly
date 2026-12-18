@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Open the same inspector page as a wide editor tab: **TestFly: Open Mobile Inspector in Editor Tab** (declared web tab `inspector-tab`, key `main`); messages from the tab are answered to that tab, so the side tool window and the editor tab can be open at the same time.
+- Fit a narrow side tool window (300–360 px): the toolbar, pane headers and finder wrap instead of overflowing, the device picker shrinks to the panel width and the platform badge hides when the device name already shows it.
+
 ## 0.1.1
 
 - Fix the TestFly Inspector and Devices tool-window icons: the SVG attributes moved onto an inner group so the IDE's icon renderer draws them (the 0.1.0 icons had `stroke`/`fill` on the root `<svg>`, which the renderer drops, leaving blank buttons).

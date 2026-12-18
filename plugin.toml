@@ -1,11 +1,11 @@
 id = "hakanngul.testfly"
 name = "TestFly for OpenIDEA"
-version = "0.1.1"
+version = "0.1.2"
 description = "TestFly test automation for OpenIDEA. Inspect iOS and Android screens through mobilecli (Appium-Inspector style): screenshot, UI tree, element attributes and ranked TestFly selectors ready to paste as @MobileFind fields, plus tap/type/swipe/button controls, Live refresh and Record mode. A Devices view lists every emulator, simulator and device with Boot and Shut down; new tests start from TestFly file templates (TestNG, JUnit 5, Cucumber, API, mobile), Java snippets, an agent skill for TestFly, and TestFly Maven/Gradle run targets."
 authors = ["Hakan Gül"]
 homepage = "https://testfly.dev"
 license = "Apache-2.0"
-change-notes = "0.1.1 — shows the TestFly Inspector and Devices tool-window icons (the SVG attributes are now on an inner group, so the IDE can draw them). 0.1.0 — first release: TestFly Mobile Inspector (mobilecli), Devices view, file templates and snippets, agent skill, Maven/Gradle run targets."
+change-notes = "0.1.2 — the inspector also opens as a wide editor tab (TestFly: Open Mobile Inspector in Editor Tab) and fits a narrow side tool window (wrapped toolbars, no horizontal scroll). 0.1.1 — visible tool-window icons. 0.1.0 — first release."
 icon = "icon.svg"
 categories = ["frameworks", "tools"]
 engines.openidea = "^1.24"
@@ -28,6 +28,11 @@ title = "TestFly: Open Mobile Inspector"
 category = "TestFly"
 
 [[contributes.commands]]
+id = "open-inspector-tab"
+title = "TestFly: Open Mobile Inspector in Editor Tab"
+category = "TestFly"
+
+[[contributes.commands]]
 id = "docs"
 title = "TestFly: Open Documentation"
 category = "TestFly"
@@ -47,6 +52,10 @@ hidden = true
 [[contributes.menus]]
 menu = "tools"
 command = "open-inspector"
+
+[[contributes.menus]]
+menu = "tools"
+command = "open-inspector-tab"
 
 [[contributes.menus]]
 menu = "tools"
@@ -76,6 +85,14 @@ title = "Devices"
 icon = "icons/testfly-devices.svg"
 location = "right"
 group = "testfly"
+
+[[contributes.webTabs]]
+id = "inspector-tab"
+title = "Mobile Inspector"
+icon = "icons/testfly-inspector.svg"
+web = "web/index.html"
+keepAlive = true
+restorable = true
 
 [[contributes.runDetectors]]
 id = "testfly-mvn"

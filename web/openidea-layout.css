@@ -1,0 +1,52 @@
+/*
+ * OpenIDEA fit for the TestFly Mobile Inspector page.
+ *
+ * The same layout as the VS Code/IntelliJ webview, but in OpenIDEA the inspector
+ * often lives in a narrow side tool window (a right panel is ~300 px wide by
+ * default). These rules keep the toolbar, pane headers and finder inside the
+ * frame instead of forcing a horizontal scrollbar, and let long labels ellipsis.
+ * They load after inspector.css and only loosen/reshape what the narrow widths
+ * need; the wide layout is untouched.
+ */
+
+.app { max-width: 100vw; overflow: hidden; }
+
+.toolbar { min-width: 0; }
+.device-picker { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.device-picker select { min-width: 0; max-width: 100%; flex: 1 1 150px; text-overflow: ellipsis; }
+.toolbar .segmented, .toolbar .group, .toolbar .status { max-width: 100%; }
+.toolbar .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.panes, .pane { min-width: 0; max-width: 100%; }
+.pane-header { min-width: 0; max-width: 100%; }
+.pane-header > * { min-width: 0; }
+
+/* Stacked layout (inspector.css switches at 900 px): the pane headers carry several
+   controls, so let them wrap in a narrow tool window instead of clipping. */
+@media (max-width: 480px) {
+  .toolbar { gap: 6px; padding: 6px 8px; }
+  .brand { margin-right: 0; }
+  .brand span { display: none; }
+  .device-picker { flex: 1 1 100%; }
+  .device-picker select { flex: 1 1 0; }
+  select { min-width: 0; max-width: 100%; }
+  .toolbar .spacer { display: none; }
+  .toolbar .status { flex: 1 1 100%; white-space: normal; }
+
+  .pane-header { height: auto; min-height: 34px; flex-wrap: wrap; row-gap: 4px; padding: 4px 8px; }
+  .pane-header .tabs, .tabs { flex-wrap: wrap; row-gap: 0; }
+  .tabs .tab { margin-right: 8px; }
+
+  .search { height: auto; min-height: 28px; flex-wrap: wrap; padding: 3px 8px; }
+  .search select.strategy { max-width: 100%; }
+  .search input { flex: 1 1 90px; min-height: 22px; }
+
+  .toolbar button.primary span { display: none; }
+  .toolbar button.primary { width: 28px; padding: 0; justify-content: center; }
+}
+
+/* At a typical side tool-window width the device name already carries the platform. */
+@media (max-width: 380px) {
+  .platform-badge { display: none; }
+  .toolbar button.server { padding: 0 7px; }
+}

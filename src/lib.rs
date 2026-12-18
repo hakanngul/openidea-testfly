@@ -10,8 +10,8 @@
 mod controller;
 mod mobilecli;
 
-use controller::{Controller, VIEW_INSPECTOR};
-use openidea_plugin::views::{Body, Button, ListItem, View, ViewEvent, Viewport, Views};
+use controller::{Controller, TAB_ID, TAB_KEY, VIEW_INSPECTOR};
+use openidea_plugin::views::{Body, Button, ListItem, View, ViewEvent, Viewport, Views, WebTab};
 use openidea_plugin::{Error, Event, Invocation, NotificationLevel, Plugin, host, register_plugin};
 
 /// The TestFly documentation, opened by the "TestFly: Open Documentation" command.
@@ -103,6 +103,10 @@ impl Plugin for Main {
                 host::reveal_view(VIEW_INSPECTOR)?;
                 Ok(None)
             }
+            "open-inspector-tab" => {
+                host::open_web_tab(&WebTab::new(TAB_ID, TAB_KEY, "Mobile Inspector"))?;
+                Ok(None)
+            }
             "docs" => {
                 host::open_url(DOCS_URL)?;
                 Ok(None)
@@ -126,6 +130,17 @@ impl Views for Main {
     }
 
     fn handle(&mut self, view: &str, event: ViewEvent, _ctx: &Invocation) -> Result<(), Error> {
+        // The inspector also opens as an editor web tab (`inspector-tab`); its messages carry
+        // the tab key and the answers must go back to that same tab, not to the tool window.
+        if let Some(message) = event.tab_message() {
+            if view == TAB_ID {
+                self.controller.handle_tab_message(&message.key, &message.text);
+            }
+            return Ok(());
+        }
+        if event.tab_visibility().is_some() || event.tab_closed().is_some() {
+            return Ok(());
+        }
         match view {
             VIEW_INSPECTOR => {
                 if let ViewEvent::Message(text) = event {
@@ -368,6 +383,38 @@ mod tests {
         let invocation = mock.invocation();
         main.handle(VIEW_DEVICES, ViewEvent::Activate("device:emulator-5554".into()), &invocation).unwrap();
         assert!(mock.revealed_views().contains(&VIEW_INSPECTOR.to_owned()), "{:?}", mock.revealed_views());
+    }
+
+    #[test]
+    fn tab_messages_are_answered_in_the_same_tab() {
+        let devices = json!([
+            {"id": "emulator-5554", "name": "Pixel 8", "platform": "android", "type": "emulator", "state": "online"}
+        ]);
+        let (mock, _calls) = install_fake_mobilecli(devices);
+        let mut main = Main::default();
+        let invocation = mock.invocation();
+        main.handle(TAB_ID, ViewEvent::from_tab_message(TAB_KEY, r#"{"type":"ready"}"#), &invocation).unwrap();
+
+        let tab_msgs = mock.tab_messages();
+        assert!(!tab_msgs.is_empty());
+        assert!(tab_msgs.iter().all(|(tab, key, _)| tab == TAB_ID && key == TAB_KEY), "{tab_msgs:?}");
+        let types: Vec<String> = tab_msgs
+            .iter()
+            .filter_map(|(_, _, text)| serde_json::from_str::<Value>(text).ok())
+            .filter_map(|m| m["type"].as_str().map(str::to_owned))
+            .collect();
+        assert!(types.contains(&"screen".to_owned()), "{types:?}");
+        assert!(mock.view_messages().is_empty(), "tab replies must not go to the tool-window view");
+    }
+
+    #[test]
+    fn open_inspector_tab_command_opens_the_web_tab() {
+        let mock = MockHost::install();
+        let mut main = Main::default();
+        main.run_command("open-inspector-tab", &mock.invocation(), None).unwrap();
+        let key = (TAB_ID.to_owned(), TAB_KEY.to_owned());
+        let tab = mock.web_tabs().get(&key).cloned().expect("the inspector tab was opened");
+        assert_eq!(tab.title, "Mobile Inspector");
     }
 
     #[test]
