@@ -1,0 +1,87 @@
+{
+  "TestFly: open a page": {
+    "prefix": ["tfo", "tfopen"],
+    "body": ["open(\"${1:https://example.com}\");", "$0"],
+    "description": "TestFly BaseTest: navigate to a URL"
+  },
+  "TestFly: assertThatPage": {
+    "prefix": ["tfap", "tfpage"],
+    "body": ["assertThatPage().${1:urlContains}(\"${2:/dashboard}\");", "$0"],
+    "description": "TestFly page assertion (urlContains, hasTitle, hasCookie, satisfiesAi…)"
+  },
+  "TestFly: assertThat a locator": {
+    "prefix": ["tfat", "tfassert"],
+    "body": ["assertThat(${1:getByRole(Role.BUTTON, \"Sign in\")})", "        .${2:isVisible}();", "$0"],
+    "description": "TestFly web-first assertion on a locator"
+  },
+  "TestFly: getByRole": {
+    "prefix": ["tfrole"],
+    "body": ["getByRole(Role.${1:BUTTON}, \"${2:Sign in}\")$0"],
+    "description": "TestFly semantic locator by ARIA role and accessible name"
+  },
+  "TestFly: getByTestId": {
+    "prefix": ["tftestid", "tfid"],
+    "body": ["getByTestId(\"${1:login-button}\")$0"],
+    "description": "TestFly locator by data-testid"
+  },
+  "TestFly: getByLabel": {
+    "prefix": ["tflabel"],
+    "body": ["getByLabel(\"${1:Username}\")$0"],
+    "description": "TestFly locator by form label"
+  },
+  "TestFly: getByPlaceholder": {
+    "prefix": ["tfplaceholder"],
+    "body": ["getByPlaceholder(\"${1:Enter your password}\")$0"],
+    "description": "TestFly locator by placeholder text"
+  },
+  "TestFly: getByText": {
+    "prefix": ["tftext"],
+    "body": ["getByText(\"${1:Need help?}\")$0"],
+    "description": "TestFly locator by visible text (substring, .exact() for full match)"
+  },
+  "TestFly: act (plain-English goal)": {
+    "prefix": ["tfact", "tfai"],
+    "body": ["act(\"${1:Log in as standard_user and add a product to the cart}\");", "$0"],
+    "description": "TestFly AI: compile a goal into frozen Selenium steps"
+  },
+  "TestFly: satisfiesAi": {
+    "prefix": ["tfsat", "tfaipass"],
+    "body": ["assertThatPage().satisfiesAi(\"${1:Checkout overview displays one item with valid tax}\");", "$0"],
+    "description": "TestFly AI: zero-shot semantic assertion on the live DOM"
+  },
+  "TestFly: violatesAi": {
+    "prefix": ["tfviol", "tfaifail"],
+    "body": ["assertThatPage().violatesAi(\"${1:Error banner, stock shortage, or checkout failure}\");", "$0"],
+    "description": "TestFly AI: assert the page does NOT show the described state"
+  },
+  "TestFly: step": {
+    "prefix": ["tfstep"],
+    "body": ["step(\"${1:Describe the step}\");", "$0"],
+    "description": "TestFly: name a step in the report timeline"
+  },
+  "TestFly: @MobileFind locator field": {
+    "prefix": ["tfmf", "tfmobilefind"],
+    "body": ["@MobileFind(android = \"${1:com.example.app:id/button}\", ios = \"${2:role=button;name=Go}\")", "private MobileLocator ${3:button};$0"],
+    "description": "TestFly mobile: locator field for Android and iOS"
+  },
+  "TestFly: mobile expect": {
+    "prefix": ["tfexpect"],
+    "body": ["expect(${1:locator}).${2:toBeVisible}();", "$0"],
+    "description": "TestFly mobile: retrying assertion on a MobileLocator"
+  },
+  "TestFly: mobile screen locator": {
+    "prefix": ["tfscreen"],
+    "body": ["screen().getByTestId(\"${1:signInButton}\")$0"],
+    "description": "TestFly mobile: locator from the current MobileScreen"
+  },
+  "TestFly: ApiClient GET": {
+    "prefix": ["tfget"],
+    "body": ["ApiClient.get(\"${1:/health}\")", "        .send()", "        .assertStatus(${2:200});", "$0"],
+    "description": "TestFly API: GET request with status assertion"
+  },
+  "TestFly: ApiClient POST JSON": {
+    "prefix": ["tfpost"],
+    "body": ["ApiClient.post(\"${1:/users}\")", "        .body(Map.of(\"${2:name}\", \"${3:Ada Lovelace}\"))", "        .send()", "        .assertStatus(${4:201});", "$0"],
+    "description": "TestFly API: POST request with a JSON body"
+  }
+}

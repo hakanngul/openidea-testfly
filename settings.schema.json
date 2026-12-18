@@ -1,0 +1,22 @@
+{
+  "properties": {
+    "serverUrl": {
+      "type": "string",
+      "title": "mobilecli server URL",
+      "description": "URL of the mobilecli JSON-RPC server (POST <url>/rpc). Default http://localhost:12000. Changing it asks to allow the new host.",
+      "default": "http://localhost:12000"
+    },
+    "autoStart": {
+      "type": "boolean",
+      "title": "Start the mobilecli server automatically",
+      "description": "Runs 'mobilecli server start --listen localhost:<port>' when a local mobilecli server does not answer. Needs the process:mobilecli permission.",
+      "default": true
+    },
+    "autoRefreshAfterAction": {
+      "type": "boolean",
+      "title": "Read the screen again after actions",
+      "description": "After a tap, long press, swipe, text entry or device button, read the screen and UI tree again.",
+      "default": true
+    }
+  }
+}

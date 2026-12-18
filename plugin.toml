@@ -1,0 +1,153 @@
+id = "hakanngul.testfly"
+name = "TestFly for OpenIDEA"
+version = "0.1.0"
+description = "TestFly test automation for OpenIDEA. Inspect iOS and Android screens through mobilecli (Appium-Inspector style): screenshot, UI tree, element attributes and ranked TestFly selectors ready to paste as @MobileFind fields, plus tap/type/swipe/button controls, Live refresh and Record mode. A Devices view lists every emulator, simulator and device with Boot and Shut down; new tests start from TestFly file templates (TestNG, JUnit 5, Cucumber, API, mobile), Java snippets, an agent skill for TestFly, and TestFly Maven/Gradle run targets."
+authors = ["Hakan Gül"]
+homepage = "https://testfly.dev"
+license = "Apache-2.0"
+change-notes = "0.1.0 — first release: TestFly Mobile Inspector tool window (mobilecli), Devices view, TestFly file templates and snippets, an agent skill, and TestFly Maven/Gradle run targets."
+icon = "icon.svg"
+categories = ["frameworks", "tools"]
+engines.openidea = "^1.24"
+wasm = "dist/plugin.wasm"
+activation = ["on-view:inspector", "on-view:devices"]
+
+[capabilities]
+optional = ["net:localhost", "net:127.0.0.1", "net:setting:serverUrl", "process:mobilecli", "clipboard"]
+
+[capabilities.reasons]
+"net:localhost" = "Talks to the local mobilecli JSON-RPC server at http://localhost:12000 for the Mobile Inspector. Without it, the inspector cannot read screens, elements or devices."
+"net:127.0.0.1" = "Talks to the local mobilecli JSON-RPC server at http://127.0.0.1:12000. Without it, the inspector cannot read screens, elements or devices."
+"net:setting:serverUrl" = "Lets the Mobile Inspector reach the mobilecli server URL you set in Settings › Plugins › TestFly for OpenIDEA."
+"process:mobilecli" = "Starts and stops 'mobilecli server start' from the Server button and the Devices view. Without it, start the mobilecli server yourself."
+"clipboard" = "Copies TestFly selectors, @MobileFind code and recorded page-object steps when you press a copy button."
+
+[[contributes.commands]]
+id = "open-inspector"
+title = "TestFly: Open Mobile Inspector"
+category = "TestFly"
+
+[[contributes.commands]]
+id = "docs"
+title = "TestFly: Open Documentation"
+category = "TestFly"
+
+[[contributes.commands]]
+id = "boot-device"
+title = "TestFly: Boot Device"
+category = "TestFly"
+hidden = true
+
+[[contributes.commands]]
+id = "shutdown-device"
+title = "TestFly: Shut Down Device"
+category = "TestFly"
+hidden = true
+
+[[contributes.menus]]
+menu = "tools"
+command = "open-inspector"
+
+[[contributes.menus]]
+menu = "tools"
+command = "docs"
+
+[[contributes.menus]]
+menu = "viewItem.context"
+view = "devices"
+command = "boot-device"
+
+[[contributes.menus]]
+menu = "viewItem.context"
+view = "devices"
+command = "shutdown-device"
+
+[[contributes.views]]
+id = "inspector"
+title = "TestFly Inspector"
+icon = "icons/inspector.svg"
+location = "right"
+web = "web/index.html"
+group = "testfly"
+
+[[contributes.views]]
+id = "devices"
+title = "Devices"
+icon = "icons/devices.svg"
+location = "right"
+group = "testfly"
+
+[[contributes.runDetectors]]
+id = "testfly-mvn"
+name = "TestFly tests (Maven)"
+files = ["testfly.yml"]
+command = "mvn"
+args = ["test"]
+test = true
+
+[[contributes.runDetectors]]
+id = "testfly-gradle"
+name = "TestFly tests (Gradle)"
+files = ["testfly.yml"]
+command = "gradle"
+args = ["test"]
+test = true
+
+[[contributes.fileTemplates]]
+id = "testfly-testng"
+name = "TestFly test (TestNG)"
+extension = "java"
+path = "templates/TestFlyTestNGTest.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-junit5"
+name = "TestFly test (JUnit 5)"
+extension = "java"
+path = "templates/TestFlyJUnit5Test.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-cucumber-runner"
+name = "TestFly Cucumber runner"
+extension = "java"
+path = "templates/TestFlyCucumberRunner.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-cucumber-steps"
+name = "TestFly Cucumber steps"
+extension = "java"
+path = "templates/TestFlyCucumberSteps.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-api"
+name = "TestFly API test (TestNG)"
+extension = "java"
+path = "templates/TestFlyApiTest.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-mobile-page"
+name = "TestFly mobile page object"
+extension = "java"
+path = "templates/TestFlyMobilePage.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-mobile-test"
+name = "TestFly mobile test (TestNG)"
+extension = "java"
+path = "templates/TestFlyMobileTest.java"
+
+[[contributes.fileTemplates]]
+id = "testfly-yml"
+name = "TestFly configuration"
+extension = "yml"
+fileName = "testfly.yml"
+path = "templates/testfly.yml"
+
+[[contributes.snippets]]
+language = "java"
+path = "snippets/java.json"
+
+[[contributes.skills]]
+path = "skills/testfly/SKILL.md"
+
+[contributes.settings]
+schema = "settings.schema.json"

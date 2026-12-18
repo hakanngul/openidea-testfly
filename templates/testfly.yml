@@ -1,0 +1,29 @@
+# TestFly configuration (https://testfly.dev/docs).
+# Secrets and device ids come from environment variables; never commit real values.
+
+browser:
+  name: chrome
+  headless: true
+
+execution:
+  mode: local
+  baseUrl: https://example.com
+
+timeouts:
+  explicit: 10
+  pageLoad: 30
+
+# TestFly mobile (incubating): BaseMobileTest / @MobileFind through mobilecli.
+# mobile:
+#   serverUrl: http://localhost:12000
+#   autoStartServer: true
+#   platform: android
+#   android:
+#     deviceId: Pixel_8_API_34
+#   ios:
+#     deviceId: 00000000-0000-0000-0000-000000000000
+
+# AI helpers (act, satisfiesAi, violatesAi, failure analysis) are opt-in.
+# ai:
+#   enabled: false
+#   provider: anthropic

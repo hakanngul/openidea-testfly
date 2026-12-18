@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TestFly Mobile Inspector</title>
+  <link rel="stylesheet" href="openidea-theme.css">
+  <link rel="stylesheet" href="inspector.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="toolbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18.5h4"/><path d="M9.5 9.5l2 2 3.5-4"/></svg>
+      <span>Mobile Inspector</span>
+    </div>
+
+    <div class="device-picker">
+      <span class="platform-badge" id="platform" hidden></span>
+      <select id="device" aria-label="Device"><option value="">No device</option></select>
+      <button class="icon" id="reloadDevices" title="Reload devices">
+        <svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>
+      </button>
+      <button class="server" id="server" title="mobilecli server: checking…">
+        <span class="dot"></span><span id="serverText">Server</span>
+      </button>
+    </div>
+
+    <button class="primary" id="refresh" title="Read the screen again (R)">
+      <svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>
+      <span>Refresh</span>
+    </button>
+
+    <div class="segmented" id="mode" role="radiogroup" aria-label="Click mode">
+      <button data-mode="inspect" class="active" title="Click selects an element (I)">
+        <svg viewBox="0 0 16 16"><path d="M3 2l9 4.5-4 1.5-1.5 4z"/></svg><span>Inspect</span>
+      </button>
+      <button data-mode="tap" title="Click taps, hold long-presses, drag swipes on the device (T)">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><circle cx="8" cy="8" r="5.5"/></svg><span>Tap</span>
+      </button>
+      <button data-mode="record" title="Tap, hold or drag on the device and record a page-object step (E)">
+        <svg viewBox="0 0 16 16"><circle class="rec-dot" cx="8" cy="8" r="4"/></svg><span>Record</span>
+      </button>
+    </div>
+
+    <div class="group" role="group" aria-label="Device controls">
+      <button class="icon" data-button="BACK" title="Back (Android)">
+        <svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg>
+      </button>
+      <button class="icon" data-button="HOME" title="Home">
+        <svg viewBox="0 0 16 16"><path d="M2.5 7.5L8 3l5.5 4.5"/><path d="M4 6.5V13h8V6.5"/></svg>
+      </button>
+      <button class="icon" data-swipe="up" title="Swipe up (scroll down)">
+        <svg viewBox="0 0 16 16"><path d="M8 13V3"/><path d="M4 7l4-4 4 4"/></svg>
+      </button>
+      <button class="icon" data-swipe="down" title="Swipe down (scroll up)">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10"/><path d="M4 9l4 4 4-4"/></svg>
+      </button>
+      <button class="icon" data-swipe="left" title="Swipe left (next page, carousel forward)">
+        <svg viewBox="0 0 16 16"><path d="M13 8H3"/><path d="M7 4L3 8l4 4"/></svg>
+      </button>
+      <button class="icon" data-swipe="right" title="Swipe right (previous page, carousel back)">
+        <svg viewBox="0 0 16 16"><path d="M3 8h10"/><path d="M9 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="status" id="status" data-state="connecting">
+      <span class="dot"></span><span id="statusText">Starting…</span>
+    </div>
+  </header>
+
+  <main class="panes" id="panes">
+    <section class="pane screen-pane">
+      <div class="pane-header">
+        <span class="pane-title">Screen</span>
+        <span class="muted" id="screenMeta"></span>
+        <span class="spacer"></span>
+        <label class="toggle live" title="Read the screen again every few seconds while you use the app (L)">
+          <input type="checkbox" id="live"><span class="live-dot"></span><span>Live</span>
+        </label>
+        <select id="liveEvery" class="mini-select" aria-label="Live refresh interval" title="Live refresh interval">
+          <option value="2">2 s</option>
+          <option value="3">3 s</option>
+          <option value="5">5 s</option>
+          <option value="10">10 s</option>
+        </select>
+        <label class="toggle" title="Outline every element">
+          <input type="checkbox" id="showBounds"><span>Bounds</span>
+        </label>
+      </div>
+      <div class="stage" id="stage">
+        <div class="device-frame" id="deviceFrame" hidden>
+          <div class="screen" id="screen">
+            <img id="shot" alt="Device screenshot" draggable="false">
+            <div class="overlay" id="overlay"></div>
+            <div class="hover-box" id="hoverBox" hidden></div>
+            <div class="select-box" id="selectBox" hidden></div>
+            <div class="tap-ripple" id="ripple" hidden></div>
+            <div class="drag-line" id="dragLine" hidden><svg><line id="dragPath"/></svg></div>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyScreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18.5h4"/></svg>
+          <p class="title">No screen yet</p>
+          <p id="emptyHint">Connecting to mobilecli…</p>
+        </div>
+        <div class="loading-bar" id="loadingBar" hidden></div>
+      </div>
+    </section>
+
+    <div class="resizer" data-resize="0" title="Drag to resize"></div>
+
+    <section class="pane tree-pane">
+      <div class="pane-header tabs" role="tablist">
+        <button class="tab active" data-tab="tree" role="tab">UI Tree</button>
+        <button class="tab" data-tab="snapshot" role="tab">Snapshot</button>
+        <button class="tab" data-tab="recorded" role="tab">Recorded <span class="tab-count" id="recordedCount" hidden></span></button>
+        <span class="spacer"></span>
+        <span class="muted" id="treeCount"></span>
+      </div>
+      <div class="search finder" id="searchBox">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <select id="strategy" class="strategy" aria-label="Locator strategy" title="Locator strategy, as in Appium Inspector">
+          <option value="testfly">TestFly selector</option>
+          <option value="id">id</option>
+          <option value="accessibility">accessibility id</option>
+          <option value="xpath">XPath</option>
+          <option value="type">class name</option>
+          <option value="text">text</option>
+          <option value="contains">contains text</option>
+        </select>
+        <input id="search" type="search" placeholder="Selector  ( / )" spellcheck="false">
+        <span class="find-count" id="findCount"></span>
+        <button class="icon mini" id="findPrev" title="Previous match (Shift+Enter)"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button>
+        <button class="icon mini" id="findNext" title="Next match (Enter)"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+        <button class="icon mini" id="findCopy" title="Copy as TestFly selector for @MobileFind"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5"/></svg></button>
+      </div>
+      <div class="tree" id="tree" role="tree" tabindex="0"></div>
+      <div class="snapshot-wrap" id="snapshotWrap" hidden>
+        <div class="snapshot-bar">
+          <code>mobilecli snapshot</code>
+          <button class="link" id="copySnapshot">Copy</button>
+        </div>
+        <pre class="snapshot" id="snapshot"></pre>
+      </div>
+      <div class="snapshot-wrap" id="recordedWrap" hidden>
+        <div class="snapshot-bar">
+          <span>Steps recorded in Record mode</span>
+          <span><button class="link" id="copyRecorded">Copy</button> · <button class="link" id="clearRecorded">Clear</button></span>
+        </div>
+        <pre class="snapshot" id="recorded"></pre>
+      </div>
+    </section>
+
+    <div class="resizer" data-resize="1" title="Drag to resize"></div>
+
+    <section class="pane details-pane">
+      <div class="pane-header">
+        <span class="pane-title">Element</span>
+        <span class="spacer"></span>
+        <span class="ref-chip" id="selRef" hidden></span>
+      </div>
+      <div class="details" id="details">
+        <div class="empty-state small">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>
+          <p class="title">Nothing selected</p>
+          <p>Click an element on the screen or in the tree to see its attributes and TestFly selectors.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+  <script src="selectors.js"></script>
+  <script src="bridge.js"></script>
+  <script src="inspector.js"></script>
+</body>
+</html>
