@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Fix the TestFly Inspector and Devices tool-window icons: the SVG attributes moved onto an inner group so the IDE's icon renderer draws them (the 0.1.0 icons had `stroke`/`fill` on the root `<svg>`, which the renderer drops, leaving blank buttons).
+- Icon files renamed to `icons/testfly-inspector.svg` and `icons/testfly-devices.svg` so running IDEs re-fetch them on plugin reload.
+
 ## 0.1.0
 
 - **TestFly Inspector** tool-window web view: device screenshot, UI tree with mobilecli `@eN` refs, Snapshot and Record tabs, element attributes, ranked TestFly selectors and `@MobileFind` page-object fields, Appium-style finder with match navigation, Inspect/Tap/Record modes, device controls (Back, Home, swipes, type), Live refresh and Bounds overlay, server start/stop.

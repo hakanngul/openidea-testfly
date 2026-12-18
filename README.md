@@ -94,7 +94,7 @@ hedefleri listelenir (`mvn test` / `gradle test`).
 ### Kurulum
 
 - **Paket dosyası:** **Settings › Plugins** › dişli menüsü › **Install Plugin from Package File…** →
-  `dist/hakanngul.testfly-0.1.0-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
+  `dist/hakanngul.testfly-0.1.1-unsigned.oiplugin` (geliştirme) veya release'teki imzalı paket.
 - **Bağlı klasör (geliştirici döngüsü):** `openidea-plugin link .` → Settings › Plugins › onayla; her
   `openidea-plugin build` sonrası **Reload from Disk**.
 - **Marketplace:** yayınlandıktan sonra Settings › Plugins › Available içinden `TestFly` ya da

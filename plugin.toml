@@ -1,11 +1,11 @@
 id = "hakanngul.testfly"
 name = "TestFly for OpenIDEA"
-version = "0.1.0"
+version = "0.1.1"
 description = "TestFly test automation for OpenIDEA. Inspect iOS and Android screens through mobilecli (Appium-Inspector style): screenshot, UI tree, element attributes and ranked TestFly selectors ready to paste as @MobileFind fields, plus tap/type/swipe/button controls, Live refresh and Record mode. A Devices view lists every emulator, simulator and device with Boot and Shut down; new tests start from TestFly file templates (TestNG, JUnit 5, Cucumber, API, mobile), Java snippets, an agent skill for TestFly, and TestFly Maven/Gradle run targets."
 authors = ["Hakan Gül"]
 homepage = "https://testfly.dev"
 license = "Apache-2.0"
-change-notes = "0.1.0 — first release: TestFly Mobile Inspector tool window (mobilecli), Devices view, TestFly file templates and snippets, an agent skill, and TestFly Maven/Gradle run targets."
+change-notes = "0.1.1 — shows the TestFly Inspector and Devices tool-window icons (the SVG attributes are now on an inner group, so the IDE can draw them). 0.1.0 — first release: TestFly Mobile Inspector (mobilecli), Devices view, file templates and snippets, agent skill, Maven/Gradle run targets."
 icon = "icon.svg"
 categories = ["frameworks", "tools"]
 engines.openidea = "^1.24"
@@ -65,7 +65,7 @@ command = "shutdown-device"
 [[contributes.views]]
 id = "inspector"
 title = "TestFly Inspector"
-icon = "icons/inspector.svg"
+icon = "icons/testfly-inspector.svg"
 location = "right"
 web = "web/index.html"
 group = "testfly"
@@ -73,7 +73,7 @@ group = "testfly"
 [[contributes.views]]
 id = "devices"
 title = "Devices"
-icon = "icons/devices.svg"
+icon = "icons/testfly-devices.svg"
 location = "right"
 group = "testfly"
 
