@@ -12,8 +12,10 @@
 .app { max-width: 100vw; overflow: hidden; }
 
 .toolbar { min-width: 0; }
-.device-picker { min-width: 0; max-width: 100%; flex-wrap: wrap; }
-.device-picker select { min-width: 0; max-width: 100%; flex: 1 1 150px; text-overflow: ellipsis; }
+.device-picker { min-width: 0; max-width: 100%; flex-wrap: nowrap; flex: 0 1 auto; }
+.device-picker select { min-width: 90px; max-width: 100%; flex: 1 1 150px; text-overflow: ellipsis; }
+.device-picker button, .device-picker .platform-badge { flex: none; white-space: nowrap; }
+@media (max-width: 380px) { .device-picker { flex-wrap: wrap; } }
 .toolbar .segmented, .toolbar .group, .toolbar .status { max-width: 100%; }
 .toolbar .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
