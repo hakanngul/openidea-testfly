@@ -156,7 +156,7 @@
         if (m.quiet && same === state.live.last && state.elements.length) {
             // a live refresh that found the same tree: only the picture may have changed (a clock, a caret)
             $('shot').src = imageSrc(m.screenshot);
-            setStatus('ok', `${m.device.name} · ${state.flat.length} elements · ${m.ms} ms · live`);
+            setStatus(m.note ? 'warn' : 'ok', `${m.device.name} · ${state.flat.length} elements · ${m.ms} ms · live${m.note ? ' · ' + m.note : ''}`);
             return;
         }
         state.live.last = same;
@@ -185,7 +185,7 @@
         $('emptyScreen').hidden = true;
         $('screenMeta').textContent = m.screen && m.screen.width ? `${m.screen.width}×${m.screen.height}` : '';
         $('treeCount').textContent = `${state.flat.length} elements`;
-        setStatus('ok', `${m.device.name} · ${state.flat.length} elements · ${m.ms} ms${state.live.on ? ' · live' : ''}`);
+        setStatus(m.note ? 'warn' : 'ok', `${m.device.name} · ${state.flat.length} elements · ${m.ms} ms${state.live.on ? ' · live' : ''}${m.note ? ' · ' + m.note : ''}`);
         if (state.find.query) runFind(true);
         renderTree();
         renderDetails();

@@ -303,3 +303,4 @@ body.recording .screen { box-shadow: 0 0 0 2px var(--vscode-errorForeground, #f1
 .row.match { background: color-mix(in srgb, var(--warn) 13%, transparent); }
 .row.match.current { box-shadow: inset 2px 0 0 var(--warn); background: color-mix(in srgb, var(--warn) 24%, transparent); }
 .row.match.selected { background: var(--selected); }
+.status[data-state="warn"] .dot { background: var(--warn, #d9a400); }

@@ -45,6 +45,10 @@ pub struct Controller {
     screen: Option<Value>,
     /// mobilecli's agent is up for this device: tree and screenshot can run together.
     warm: bool,
+    /// The last screenshot that worked, kept when a later capture fails.
+    last_shot: String,
+    /// Why the last capture fell back, shown next to the status.
+    shot_note: String,
     /// Stopped from the panel: no auto-start until it is started from the panel again.
     server_stopped: bool,
     /// A device chosen from the Devices view, selected on the next listing.
@@ -375,7 +379,7 @@ impl Controller {
         }
         let (elements, screenshot) = if self.warm {
             // The picture is shown as soon as it arrives, the tree follows.
-            let shot = cli.screenshot(&id, 12000)?;
+            let shot = self.capture(&cli, &id, quiet)?;
             if !quiet {
                 self.post(json!({ "type": "shot", "screenshot": shot }));
             }
@@ -384,7 +388,7 @@ impl Controller {
         } else {
             // The tree first: on iOS it also starts mobilecli's agent, which the screenshot reuses.
             let elements = cli.dump(&id, 30000)?;
-            let shot = cli.screenshot(&id, 12000)?;
+            let shot = self.capture(&cli, &id, quiet)?;
             self.warm = true;
             (elements, shot)
         };
@@ -397,6 +401,7 @@ impl Controller {
             "elements": elements,
             "ms": started.elapsed().as_millis() as u64,
             "quiet": quiet,
+            "note": self.shot_note,
         }));
         Ok(())
     }
@@ -426,6 +431,34 @@ impl Controller {
             self.status("ok", &format!("{name} · done; press Refresh to read the screen"));
             Ok(())
         }
+    }
+
+    /// A screenshot that survives a flaky capture: retried, and when it still fails (adb server
+    /// restarting, screen off, a protected window) the tree is still shown over the last picture.
+    fn capture(&mut self, cli: &MobileCli, id: &str, quiet: bool) -> Result<String, RpcError> {
+        let mut last = None;
+        for attempt in 0..3 {
+            match cli.screenshot(id, 12000) {
+                Ok(shot) if !shot.is_empty() => {
+                    self.last_shot = shot.clone();
+                    self.shot_note.clear();
+                    return Ok(shot);
+                }
+                Ok(_) => return Ok(self.last_shot.clone()),
+                Err(e) if e.unreachable || e.denied => return Err(e),
+                Err(e) => {
+                    last = Some(e);
+                    if attempt < 2 {
+                        sleep_ms(700);
+                    }
+                }
+            }
+        }
+        let reason = last.map(|e| e.message).unwrap_or_default();
+        self.shot_note = format!(
+            "no screenshot ({reason}) - unlock the screen or run `adb kill-server && adb start-server`"
+        );
+        Ok(self.last_shot.clone())
     }
 
     fn require_device(&self) -> Result<String, RpcError> {
