@@ -21,6 +21,39 @@
 .pane-header { min-width: 0; max-width: 100%; }
 .pane-header > * { min-width: 0; }
 
+/* Status: one line that shrinks with an ellipsis instead of wrapping onto a row of its own
+   (a long message used to push the toolbar to two rows and squeeze the panes away). */
+.toolbar .spacer { flex: 1 1 0; min-width: 0; }
+.toolbar .status { flex: 1 1 120px; min-width: 0; justify-content: flex-end; }
+.toolbar .status #statusText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.toolbar .status .dot { flex: none; }
+
+/* Empty states stay inside their pane: a small stage scrolls rather than spilling over the
+   panes below it, and the content is centred with auto margins (safe when it overflows). */
+.stage { min-width: 0; overflow: auto; }
+.stage .empty-state { margin: auto; padding: 12px 16px; max-width: min(300px, 100%); }
+.empty-state .title { overflow-wrap: anywhere; }
+.empty-state p { overflow-wrap: anywhere; }
+.empty-state button { margin-top: 12px; }
+.panes > .pane { overflow: hidden; }
+
+/* Very short tool window: let the page scroll instead of squeezing the panes to nothing. */
+@media (max-height: 360px) {
+  body { overflow-y: auto; }
+  .app { height: auto; min-height: 100vh; overflow: visible; }
+  .panes { min-height: 320px; }
+  .empty-state svg { display: none; }
+}
+@media (max-height: 560px) {
+  .empty-state svg { display: none; }
+  .empty-state .title { margin-top: 0; }
+}
+@media (max-width: 480px) and (max-height: 560px) {
+  .stage .empty-state { padding: 4px 12px; }
+  .empty-state .title { display: none; }
+  .empty-state button { margin-top: 8px; }
+}
+
 /* Stacked layout (inspector.css switches at 900 px): the pane headers carry several
    controls, so let them wrap in a narrow tool window instead of clipping. */
 @media (max-width: 480px) {

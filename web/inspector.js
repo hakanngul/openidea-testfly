@@ -90,6 +90,8 @@
 
     function onError(message, unreachable) {
         $('server').classList.remove('busy');
+        $('startServer').disabled = false;
+        if (unreachable && !state.elements.length) $('startServer').hidden = false;
         setStatus('error', unreachable ? 'mobilecli not reachable' : 'Error');
         toast(message, true);
         if (!state.elements.length) {
@@ -107,6 +109,8 @@
         const b = $('server');
         b.classList.remove('busy');
         b.dataset.running = String(running);
+        $('startServer').hidden = running;
+        $('startServer').disabled = false;
         $('serverText').textContent = running ? 'Server on' : 'Server off';
         b.title = running ? `mobilecli server${version ? ' ' + version : ''} is running. Click to stop it.`
             : 'mobilecli server is not running. Click to start it.';
@@ -121,6 +125,15 @@
         if (b.classList.contains('busy')) return;
         b.classList.add('busy');
         send({ type: 'server', action: b.dataset.running === 'true' ? 'stop' : 'start' });
+    });
+
+    // The empty-state button starts the server (it only shows while the server is off).
+    $('startServer').addEventListener('click', () => {
+        const b = $('server');
+        if (b.classList.contains('busy')) return;
+        b.classList.add('busy');
+        $('startServer').disabled = true;
+        send({ type: 'server', action: 'start' });
     });
 
     // ── devices ─────────────────────────────────────────────────────────
